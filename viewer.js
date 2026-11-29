@@ -23,13 +23,13 @@
       style.textContent = `
         :host { position: fixed; right: 18px; bottom: 18px; z-index: 2147483647; }
         :host([hidden]) { display: none; }
-        section { --phase: #a13e27; box-sizing: border-box; width: min(370px, calc(100vw - 36px));
-          padding: 15px 17px; color: #35221d; background: #fffaf4;
-          border: 1px solid #e0c9b7; border-top: 3px solid var(--phase); border-radius: 13px; box-shadow: 0 10px 30px #5023132a;
+        section { --phase: #78ebd0; box-sizing: border-box; width: min(370px, calc(100vw - 36px));
+          padding: 15px 17px; color: #f2f6ff; background: #151f31; color-scheme: dark;
+          border: 1px solid #3a4e71; border-top: 3px solid var(--phase); border-radius: 13px; box-shadow: 0 10px 30px #040b19aa;
           font: 14px/1.4 system-ui, sans-serif; }
-        section[data-phase='ocr'] { --phase: #815140; }
-        section[data-phase='download'] { --phase: #87571e; }
-        section[data-phase='error'] { --phase: #a1262e; }
+        section[data-phase='ocr'] { --phase: #c3b7ff; }
+        section[data-phase='download'] { --phase: #ffd691; }
+        section[data-phase='error'] { --phase: #ffb0b8; }
         strong { display: block; color: var(--phase); font-size: 12px; letter-spacing: .045em; }
         p { margin: 6px 0 8px; overflow-wrap: anywhere; }
         .document { font-weight: 700; font-size: 15px; }
@@ -38,11 +38,11 @@
         .count { white-space: nowrap; font-variant-numeric: tabular-nums; }
         .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         [hidden] { display: none !important; }
-        button { font: inherit; font-size: 12px; color: #35221d; background: #faece0; border: 1px solid #e1c7b2;
+        button { font: inherit; font-size: 12px; color: #edf4ff; background: #22334d; border: 1px solid #3a4e71;
           padding: 6px 10px; border-radius: 7px; cursor: pointer; }
-        button:hover:not(:disabled) { background: #f3dcc8; }
+        button:hover:not(:disabled) { background: #314665; }
         button:disabled { cursor: default; opacity: .55; }
-        button:focus-visible { outline: 2px solid #35221d; outline-offset: 2px; }
+        button:focus-visible { outline: 2px solid var(--phase); outline-offset: 2px; }
       `;
       const box = document.createElement("section");
       const label = document.createElement("strong");

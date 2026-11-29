@@ -3,6 +3,8 @@ const jobView = (() => {
   const phases = ["capture", "ocr", "download"];
   const status = get("status");
   const progress = get("progress");
+  const percentage = get("percentage");
+  const counter = get("counter");
   const hint = get("hint");
   const cancel = get("cancel");
   const returnButton = get("return");
@@ -53,6 +55,11 @@ const jobView = (() => {
     status.textContent = stopping ? "Останавливаю после текущей операции…" : text;
   }
 
+  function showProgress(value) {
+    progress.value = Math.min(total, value);
+    percentage.textContent = Math.floor(progress.value / total * 100) + "%";
+  }
+
   return {
     init(book, sourceTabId) {
       showDocument(book);
@@ -78,15 +85,16 @@ const jobView = (() => {
       stages();
       renderStatus();
       const counted = total && phase !== "download";
+      get("bar-labels").hidden = !counted;
       if (counted) {
         progress.max = total;
-        progress.value = done;
+        showProgress(done);
+        counter.textContent = `${done} из ${total} стр.`;
         progress.setAttribute("aria-label", phase === "capture" ? "Собранные страницы" : "Распознанные страницы");
       } else {
         progress.removeAttribute("value");
         progress.setAttribute("aria-label", "Сохранение PDF");
       }
-      get("counter").textContent = counted ? done + " / " + total : "";
       returnButton.hidden = phase !== "capture";
       hint.textContent = {
         capture: "Оставь вкладку документа открытой, пока загружаются листы.",
@@ -97,8 +105,8 @@ const jobView = (() => {
     },
 
     recognition(inProgress) {
-      if (finished || phase !== "ocr") return;
-      progress.value = Math.min(total, done + inProgress);
+      if (finished || phase !== "ocr" || !total) return;
+      showProgress(done + inProgress);
     },
 
     stopping() {

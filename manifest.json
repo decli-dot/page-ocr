@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Page OCR · Doc88",
-  "version": "1.7.3",
+  "version": "1.8.0",
   "description": "Сохраняет открытые документы Doc88 в PDF с поиском по тексту.",
   "minimum_chrome_version": "103",
   "permissions": [
@@ -14,7 +14,8 @@
     "https://www.iso.org/*",
     "https://isopublicstorageprod.blob.core.windows.net/*",
     "https://www.dinmedia.de/*",
-    "https://mq6k7gza3z-dsn.algolia.net/*"
+    "https://mq6k7gza3z-dsn.algolia.net/*",
+    "https://api.github.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -34,6 +35,6 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self' https://protect.gost.ru https://www.iso.org https://isopublicstorageprod.blob.core.windows.net https://www.dinmedia.de https://mq6k7gza3z-dsn.algolia.net"
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; img-src 'self' blob: data:; connect-src 'self' https://protect.gost.ru https://www.iso.org https://isopublicstorageprod.blob.core.windows.net https://www.dinmedia.de https://mq6k7gza3z-dsn.algolia.net https://api.github.com"
   }
 }

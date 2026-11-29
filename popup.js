@@ -8,12 +8,14 @@ let book;
 
 async function send(command, fields = {}) {
   const response = await chrome.runtime.sendMessage({ channel: "page-ocr", command, tabId: sourceTabId, ...fields });
-  if (!response?.ok) throw new Error(response?.error || "Расширение не получило ответ от вкладки.");
+  if (!response?.ok) {
+    throw Object.assign(new Error(response?.error || "Расширение не получило ответ от вкладки."), { code: response?.code });
+  }
   return response;
 }
 
 function showError(error) {
-  state.dataset.state = "error";
+  state.dataset.state = error.code === "unsupported-tab" ? "idle" : "error";
   notice.textContent = error.message;
 }
 
@@ -33,11 +35,13 @@ async function loadCard() {
         meter.value = book.done;
         meter.hidden = false;
       }
-      start.textContent = "Ход выполнения";
+      document.getElementById("start-label").textContent = "Ход выполнения";
+      document.getElementById("start-arrow").textContent = "↗";
       start.disabled = !book.progressTabId;
       return;
     }
-    notice.textContent = "Оставь вкладку документа открытой до окончания загрузки листов.";
+    state.dataset.state = "ready";
+    notice.textContent = "Вкладку Doc88 можно закрыть после загрузки листов.";
     start.disabled = false;
   } catch (error) {
     showError(error);

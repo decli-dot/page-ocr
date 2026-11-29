@@ -28,17 +28,17 @@
 
     <ol class="stages" aria-label="Этапы экспорта">
       <li class="stage surface" id="stage-capture" data-state="active">
-        <span class="stage-mark" aria-hidden="true"></span>
+        <span class="stage-mark" aria-hidden="true">▤</span>
         <div><h2>Загрузка листов</h2><p id="stage-capture-label">Подключение</p></div>
         <span class="stage-status" aria-hidden="true"></span>
       </li>
       <li class="stage surface" id="stage-ocr" data-state="waiting">
-        <span class="stage-mark" aria-hidden="true"></span>
+        <span class="stage-mark" aria-hidden="true">Aa</span>
         <div><h2>Распознавание</h2><p id="stage-ocr-label">Ожидает</p></div>
         <span class="stage-status" aria-hidden="true"></span>
       </li>
       <li class="stage surface" id="stage-download" data-state="waiting">
-        <span class="stage-mark" aria-hidden="true"></span>
+        <span class="stage-mark" aria-hidden="true">↓</span>
         <div><h2>Сохранение</h2><p id="stage-download-label">Ожидает</p></div>
         <span class="stage-status" aria-hidden="true"></span>
       </li>
@@ -50,11 +50,14 @@
         <span class="timer" id="elapsed" aria-label="Прошло времени">00:00</span>
       </div>
       <p class="status" id="status" role="status">Подключаюсь к открытому документу…</p>
-      <div class="bar-area" id="bar-area">
-        <progress id="progress" aria-label="Собранные страницы"></progress>
-        <span class="counter" id="counter"></span>
-      </div>
       <p class="hint" id="hint" hidden></p>
+      <div class="bar-area" id="bar-area">
+        <div class="bar-labels" id="bar-labels" hidden>
+          <span class="counter" id="counter"></span>
+          <span class="percentage" id="percentage" aria-hidden="true"></span>
+        </div>
+        <progress id="progress" aria-label="Собранные страницы"></progress>
+      </div>
       <div class="execution-actions">
         <button class="button subtle" id="cancel" type="button">Отменить</button>
         <button class="button subtle" id="close" type="button" hidden>Закрыть вкладку</button>

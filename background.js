@@ -37,7 +37,7 @@ async function request(message) {
 
   const tab = await chrome.tabs.get(message.tabId);
   if (!isDoc88Document(tab.url)) {
-    return { ok: false, error: "Открой документ на Doc88 и снова нажми значок Page OCR." };
+    return { ok: false, code: "unsupported-tab", error: "Открой документ на Doc88 и снова нажми значок Page OCR." };
   }
   await chrome.scripting.executeScript({
     target: { tabId: tab.id },

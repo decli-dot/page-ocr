@@ -10,26 +10,55 @@
 <body class="popup">
   <main>
     <header class="popup-header">
-      <div class="brand"><img src="icons/icon-48.png" width="39" height="39" alt=""><span>Page OCR</span><span class="source-tag">Doc88</span></div>
-      <p>PDF с поиском по тексту</p>
+      <div class="brand">
+        <img src="icons/icon-48.png" width="36" height="36" alt="">
+        <span>Page OCR</span>
+      </div>
+      <span class="source-tag">Doc88</span>
     </header>
 
-    <section class="popup-document surface" id="document" aria-labelledby="designation" hidden>
-      <h1 id="designation"></h1>
-      <p id="document-name" hidden></p>
-      <ul class="metadata">
-        <li id="pages"></li>
-        <li>Русский и английский</li>
-      </ul>
+    <section class="export surface" aria-label="Экспорт документа">
+      <div class="popup-document" id="document" hidden>
+        <div class="document-icon" aria-hidden="true"><span></span></div>
+        <div class="popup-document-text">
+          <h1 id="designation"></h1>
+          <p id="document-name" hidden></p>
+          <ul class="metadata">
+            <li id="pages"></li>
+            <li>OCR на русском и английском</li>
+          </ul>
+        </div>
+      </div>
+      <div class="popup-state" id="state" data-state="checking">
+        <p id="notice" class="hint" role="status">Проверяю вкладку Doc88…</p>
+        <progress id="popup-progress" aria-label="Прогресс по страницам" hidden></progress>
+      </div>
+      <button class="button primary" id="start" type="button" disabled>
+        <span id="start-label">Собрать PDF с OCR</span><span class="button-arrow" id="start-arrow" aria-hidden="true">↓</span>
+      </button>
     </section>
 
-    <div class="popup-state" id="state">
-      <p id="notice" class="hint" role="status">Проверяю вкладку Doc88…</p>
-      <progress id="popup-progress" aria-label="Прогресс по страницам" hidden></progress>
-    </div>
-    <button class="button primary" id="start" type="button" disabled>Собрать PDF с OCR <span aria-hidden="true">↓</span></button>
+    <section class="updates surface" id="updates" aria-labelledby="update-title">
+      <div class="update-top">
+        <h2 id="update-title">Обновления</h2>
+        <span id="installed-version" aria-label="Установленная версия"></span>
+      </div>
+      <div class="update-state">
+        <p class="hint" id="update-status" role="status">Проверяю GitHub…</p>
+        <button class="text-button" id="check-updates" type="button">Проверить</button>
+      </div>
+      <button class="button subtle" id="download-update" type="button" hidden>
+        Скачать ZIP с GitHub <span class="button-arrow" aria-hidden="true">↓</span>
+      </button>
+      <div class="update-guide" id="update-guide" hidden>
+        <p class="hint">Распакуй ZIP и замени файлы расширения содержимым папки с manifest.json. Когда экспорт PDF завершится, нажми ↻ на карточке Page OCR.</p>
+        <button class="text-button" type="button" id="manage-extensions">Открыть расширения ↗</button>
+      </div>
+    </section>
   </main>
   <script src="ui.js"></script>
+  <script src="updates.js"></script>
+  <script src="update-ui.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
