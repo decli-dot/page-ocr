@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="popup-root">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,7 +25,6 @@
           <p id="document-name" hidden></p>
           <ul class="metadata">
             <li id="pages"></li>
-            <li>OCR на русском и английском</li>
           </ul>
         </div>
       </div>
@@ -33,6 +32,21 @@
         <p id="notice" class="hint" role="status">Проверяю вкладку Doc88…</p>
         <progress id="popup-progress" aria-label="Прогресс по страницам" hidden></progress>
       </div>
+      <fieldset id="export-options" class="export-options" aria-label="Настройки PDF">
+        <label class="option">
+          <span><strong>OCR</strong><small>Поиск и копирование текста</small></span>
+          <input type="checkbox" role="switch" id="ocr-option" checked>
+        </label>
+        <label class="option">
+          <span><strong>Апскейл</strong><small>Увеличение разрешения листов</small></span>
+          <input type="checkbox" role="switch" id="upscale-option" checked aria-controls="upscale-scale">
+        </label>
+        <div class="upscale-scale" id="upscale-scale">
+          <label for="upscale-target">Длинная сторона</label>
+          <output id="upscale-target-value" for="upscale-target"></output>
+          <input type="range" id="upscale-target">
+        </div>
+      </fieldset>
       <button class="button primary" id="start" type="button" disabled>
         <span id="start-label">Собрать PDF с OCR</span><span class="button-arrow" id="start-arrow" aria-hidden="true">↓</span>
       </button>
@@ -47,6 +61,9 @@
         <p class="hint" id="update-status" role="status">Проверяю GitHub…</p>
         <button class="text-button" id="check-updates" type="button">Проверить</button>
       </div>
+      <button class="button primary" id="install-update" type="button" hidden>
+        Установить обновление <span class="button-arrow" aria-hidden="true">↗</span>
+      </button>
       <button class="button subtle" id="download-update" type="button" hidden>
         Скачать ZIP с GitHub <span class="button-arrow" aria-hidden="true">↓</span>
       </button>
@@ -57,6 +74,7 @@
     </section>
   </main>
   <script src="ui.js"></script>
+  <script src="export-options.js"></script>
   <script src="updates.js"></script>
   <script src="update-ui.js"></script>
   <script src="popup.js"></script>

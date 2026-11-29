@@ -82,5 +82,22 @@ const pageOcrUpdates = (() => {
     });
   }
 
-  return { installed, check, download };
+  async function archive(release) {
+    if (!valid(release) || !newer(release.version)) throw new Error("Сначала проверь обновления.");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+    try {
+      const response = await fetch(`https://codeload.github.com/${repository}/zip/${release.commit}`, {
+        signal: controller.signal, credentials: "omit", redirect: "error",
+      });
+      if (!response.ok) throw new Error("GitHub не отдал архив обновления.");
+      const bytes = await response.arrayBuffer();
+      if (bytes.byteLength > 50_000_000) throw new Error("Архив обновления слишком велик. Воспользуйся ZIP-установкой.");
+      return bytes;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return { installed, check, download, archive };
 })();

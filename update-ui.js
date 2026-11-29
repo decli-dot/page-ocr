@@ -3,6 +3,7 @@
   const status = document.getElementById("update-status");
   const check = document.getElementById("check-updates");
   const download = document.getElementById("download-update");
+  const install = document.getElementById("install-update");
   const guide = document.getElementById("update-guide");
   let available;
 
@@ -15,6 +16,7 @@
 
   async function refresh(force) {
     check.disabled = true;
+    install.hidden = true;
     download.hidden = true;
     guide.hidden = true;
     show("checking", "Проверяю GitHub…");
@@ -23,6 +25,7 @@
       available = await pageOcrUpdates.check(force);
       if (available) {
         show("available", `Доступна версия ${available.version}`);
+        install.hidden = !(window.showDirectoryPicker && chrome.runtime.getContexts);
         download.hidden = false;
       } else {
         show("current", "Установлена актуальная версия");
@@ -36,6 +39,9 @@
   }
 
   check.addEventListener("click", () => void refresh(true));
+  install.addEventListener("click", () => {
+    void chrome.tabs.create({ url: chrome.runtime.getURL("install.html?apply=1") });
+  });
   download.addEventListener("click", async () => {
     download.disabled = true;
     check.disabled = true;

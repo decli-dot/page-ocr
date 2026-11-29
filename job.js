@@ -80,14 +80,14 @@ function recognitionSize(width, height, maxSide = 2500) {
   };
 }
 
-async function addDocumentPage(pdf, source) {
+async function addDocumentPage(pdf, source, target) {
   const header = new DataView(await source.slice(16, 24).arrayBuffer());
   const width = header.getUint32(0);
   const height = header.getUint32(4);
   const size = recognitionSize(width, height);
   const pdfWidth = size.width * 72 / recognitionDpi;
   const page = pdf.addPage([pdfWidth, pdfWidth * height / width]);
-  const output = pageQuality.outputSize(width, height);
+  const output = target && pageQuality.outputSize(width, height, target);
   let image;
   if (output) {
     const bitmap = await createImageBitmap(source);
@@ -299,11 +299,12 @@ async function run() {
   try {
     if (!Number.isInteger(tabId) || tabId < 1 || !job) throw new Error("Запусти сборку с помощью значка расширения на вкладке документа.");
     book = await viewer("info");
+    const { ocr, upscale, target } = book.options;
     progressTabId = (await chrome.tabs.getCurrent())?.id;
     jobView.init(book, tabId);
     await viewer("attach", { progressTabId });
     const pdf = await PDFLib.PDFDocument.create();
-    pdf.setSubject("Страницы документа с поисковым слоем OCR");
+    pdf.setSubject(ocr ? "Страницы документа с поисковым слоем OCR" : "Страницы документа Doc88");
     pdf.setCreator("Page OCR");
     const images = [];
     let minSourceLongSide = Infinity;
@@ -313,28 +314,33 @@ async function run() {
     for (let number = 1; number <= book.total; number++) {
       await report("capture", `Извлекаю страницу ${number} из ${book.total}…`, done);
       const image = await readPage(number);
-      const { width, height, output } = await addDocumentPage(pdf, image);
+      const { width, height, output } = await addDocumentPage(pdf, image, upscale ? target : 0);
       const sourceLongSide = Math.max(width, height);
       minSourceLongSide = Math.min(minSourceLongSide, sourceLongSide);
       minOutputLongSide = Math.min(minOutputLongSide, output ? Math.max(output.width, output.height) : sourceLongSide);
       if (output) enhancedPages++;
-      const recognition = recognitionSize(width, height, maxRecognitionSide);
-      largestRecognitionArea = Math.max(largestRecognitionArea, recognition.width * recognition.height);
-      images.push(image);
+      if (ocr) {
+        const recognition = recognitionSize(width, height, maxRecognitionSide);
+        largestRecognitionArea = Math.max(largestRecognitionArea, recognition.width * recognition.height);
+        images.push(image);
+      }
       done = number;
     }
     restoring = viewer("restore").catch(() => {});
-    done = 0;
-
-    await report("ocr", "Загружаю модели распознавания…", done);
-    const { layers, firstPageText } = await recognizePages(images, largestRecognitionArea, (text, count) => {
-      done = count;
-      return report("ocr", text, done);
-    });
-    for (let index = 0; index < layers.length; index++) {
-      checkCancelled();
-      await addSearchableLayer(pdf, pdf.getPage(index), layers[index]);
-      layers[index] = null;
+    let firstPageText = "";
+    if (ocr) {
+      done = 0;
+      await report("ocr", "Загружаю модели распознавания…", done);
+      const result = await recognizePages(images, largestRecognitionArea, (text, count) => {
+        done = count;
+        return report("ocr", text, done);
+      });
+      firstPageText = result.firstPageText;
+      for (let index = 0; index < result.layers.length; index++) {
+        checkCancelled();
+        await addSearchableLayer(pdf, pdf.getPage(index), result.layers[index]);
+        result.layers[index] = null;
+      }
     }
     await report("download", "Сверяю наименование с каталогом стандартов…", done);
     const officialHeading = await officialDoc88Heading(book.heading, firstPageText);
@@ -342,7 +348,7 @@ async function run() {
     checkCancelled();
     showDocument(book);
     pdf.setTitle(book.heading);
-    await report("download", "Сохраняю готовый PDF с OCR…", done);
+    await report("download", ocr ? "Сохраняю готовый PDF с OCR…" : "Сохраняю PDF…", done);
     const bytes = await pdf.save();
     checkCancelled();
     downloadLocked = true;
@@ -353,7 +359,7 @@ async function run() {
       catalogueConfirmed: Boolean(officialHeading),
     };
     outcome = "complete";
-    message = "PDF с поиском по тексту сохранён.";
+    message = ocr ? "PDF с поиском по тексту сохранён." : "PDF сохранён.";
   } catch (error) {
     const stopped = cancelled || error?.code === "cancelled";
     outcome = stopped ? "cancelled" : "error";
@@ -365,4 +371,4 @@ async function run() {
   }
 }
 
-void run();
+void navigator.locks.request("page-ocr-install", { mode: "shared" }, run);

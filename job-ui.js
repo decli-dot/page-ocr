@@ -64,6 +64,11 @@ const jobView = (() => {
     init(book, sourceTabId) {
       showDocument(book);
       total = book.total;
+      get("stage-ocr").hidden = !book.options.ocr;
+      if (!book.options.ocr) {
+        get("ocr-description").textContent = "Без OCR";
+        get("stage-ocr").parentElement.classList.add("without-ocr");
+      }
       get("metadata").hidden = false;
       returnButton.hidden = false;
       returnButton.addEventListener("click", async () => {

@@ -91,10 +91,9 @@
       Math.abs((next.width / next.height) / (previous.width / previous.height) - 1) < 0.01;
   }
 
-  const targetLongSide = 3840;
   const maxZoomSteps = 16;
 
-  function createExport({ maxPixels, readPixels }) {
+  function createExport({ maxPixels, readPixels, targetLongSide }) {
     let triedZoom = false;
     let zoomSteps = 0;
     let probing;
@@ -158,7 +157,7 @@
           if (!enabled(button) || !undo || button === undo) break;
           const larger = await enlarge(number, best, button);
           checkCancelled();
-          if (!larger || larger.width * larger.height > maxPixels) break;
+          if (!larger || Math.max(larger.width, larger.height) > targetLongSide || larger.width * larger.height > maxPixels) break;
           image = readPixels(larger);
           best = larger;
           keptSteps = zoomSteps;

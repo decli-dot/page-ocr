@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обновление Page OCR</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="job.css">
+</head>
+<body class="job">
+  <main class="workspace">
+    <header class="topbar"><div class="brand"><img src="icons/icon-48.png" width="36" height="36" alt="">Page OCR</div></header>
+    <section class="execution surface" aria-labelledby="update-title">
+      <h1 id="update-title">Обновление</h1>
+      <p class="status" role="status" id="install-status">Проверяю версию на GitHub…</p>
+      <p class="hint" id="install-hint" hidden>Выбери папку уже установленного Page OCR, в которой находится manifest.json. Расширение скачает ZIP с GitHub, заменит свои файлы и перезапустится.</p>
+      <div class="execution-actions">
+        <button class="button subtle" id="change-folder" type="button" hidden>Выбрать другую папку</button>
+        <button class="button primary" id="apply-update" type="button" hidden>Выбрать папку и обновить</button>
+      </div>
+    </section>
+  </main>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="updates.js"></script>
+  <script src="install.js"></script>
+</body>
+</html>

@@ -1,11 +1,10 @@
 const pageQuality = (() => {
-  const target = 3840;
   const jpegQuality = 0.86;
 
-  function outputSize(width, height) {
+  function outputSize(width, height, target) {
     const scale = Math.min(target / Math.max(width, height), Math.sqrt(12_000_000 / (width * height)), 4);
     if (scale <= 1.05) return null;
-    return { width: Math.round(width * scale), height: Math.round(height * scale) };
+    return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
   }
 
   function canvasFor(width, height) {

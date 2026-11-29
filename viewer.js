@@ -168,9 +168,9 @@
 
   function begin(message) {
     if (job) throw error("Экспорт этого документа уже идёт.", "busy");
-    job = { id: message.job, ...doc88.inspect(), cancelled: false, phase: "capture", text: "Готовлю сборку PDF…", done: 0 };
+    job = { id: message.job, ...doc88.inspect(), options: message.options, cancelled: false, phase: "capture", text: "Готовлю сборку PDF…", done: 0 };
     originalScroll = scrollPositions(doc88.page(job.current) || doc88.page(1));
-    doc88Export = doc88.createExport({ maxPixels, readPixels });
+    doc88Export = doc88.createExport({ maxPixels, readPixels, targetLongSide: job.options.upscale ? job.options.target : 0 });
     show(job);
     return {};
   }
@@ -182,7 +182,7 @@
     if (message.command === "begin") return begin(message);
     if (!job || job.id !== message.job) throw error("Сеанс сборки закрыт или вкладка обновлена.", "session");
     switch (message.command) {
-      case "info": return { total: job.total, current: job.current, heading: job.heading };
+      case "info": return { total: job.total, current: job.current, heading: job.heading, options: job.options };
       case "attach":
         job.progressTabId = message.progressTabId;
         show(job);

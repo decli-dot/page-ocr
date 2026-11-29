@@ -1,3 +1,5 @@
+importScripts("export-options.js");
+
 const channel = "page-ocr";
 
 function isDoc88Document(url) {
@@ -11,9 +13,9 @@ function tellViewer(tabId, command, fields = {}) {
   return chrome.tabs.sendMessage(tabId, { channel, command, ...fields });
 }
 
-async function startExport(tab) {
+async function startExport(tab, options) {
   const job = crypto.randomUUID();
-  const started = await tellViewer(tab.id, "begin", { job });
+  const started = await tellViewer(tab.id, "begin", { job, options });
   if (!started.ok) return started;
 
   const progress = new URL(chrome.runtime.getURL("job.html"));
@@ -43,7 +45,13 @@ async function request(message) {
     target: { tabId: tab.id },
     files: ["doc88-viewer.js", "viewer.js"],
   });
-  if (message.command === "start") return startExport(tab);
+  if (message.command === "start") {
+    const options = exportOptions.normalize(message.options);
+    return navigator.locks.request("page-ocr-install", { mode: "shared", ifAvailable: true }, lock => {
+      if (!lock) throw new Error("Дождись завершения обновления расширения.");
+      return startExport(tab, options);
+    });
+  }
 
   const state = await tellViewer(tab.id, "inspect");
   if (state.running && state.progressTabId) {
